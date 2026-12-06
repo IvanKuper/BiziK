@@ -1,3 +1,4 @@
+import { test, expect } from "vitest";
 import { phoneLink } from "./phoneLink";
 
 test("keeps digits and a leading plus only", () => {

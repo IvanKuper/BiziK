@@ -2,7 +2,7 @@ import axios from "axios";
 import jwt_decode from "jwt-decode";
 import { User } from "../interfaces/User";
 
-const api: string = process.env.REACT_APP_API || "";
+const api: string = import.meta.env.REACT_APP_API || "";
 
 // Add New User
 export const signup = (newUser: User): Promise<any> => {

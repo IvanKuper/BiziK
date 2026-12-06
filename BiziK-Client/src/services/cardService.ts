@@ -2,7 +2,7 @@ import axios from "axios";
 import { Card } from "../interfaces/Card";
 import _ from "lodash";
 
-const api: string = process.env.REACT_APP_API || "";
+const api: string = import.meta.env.REACT_APP_API || "";
 
 // Add Card
 export const addCard = (newCard: Card): Promise<any> => {

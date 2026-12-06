@@ -1,8 +1,9 @@
+import { vi } from "vitest";
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import App from "./App";
 
-jest.mock("axios", () => ({
+vi.mock("axios", () => ({
   __esModule: true,
   default: { get: () => Promise.resolve({ data: [] }) },
 }));

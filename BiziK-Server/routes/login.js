@@ -12,18 +12,7 @@ const loginSchema = joi.object({
   password: joi.string().required().min(8).max(1024),
 });
 
-// TEMPORARY (remove after reading the Render log): which client-address headers reach the app.
-// Headers only: no body, no token, no password.
-const logForwarded = (req, res, next) => {
-  const h = (name) => req.get(name) || "-";
-  console.log(
-    `IPDEBUG ip=${req.ip} ips=${req.ips.join("|") || "-"} socket=${req.socket.remoteAddress} ` +
-      `xff=${h("x-forwarded-for")} cf=${h("cf-connecting-ip")} true=${h("true-client-ip")} real=${h("x-real-ip")}`
-  );
-  next();
-};
-
-router.post("/", logForwarded, rateLimit({ windowMs: 15 * 60 * 1000, max: 10 }), async (req, res) => {
+router.post("/", rateLimit({ windowMs: 15 * 60 * 1000, max: 10 }), async (req, res) => {
   try {
     // Joi Validation
     const { error } = loginSchema.validate(req.body);

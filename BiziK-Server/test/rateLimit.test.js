@@ -19,10 +19,12 @@ const attempt = (url, ip) =>
     body: "{}",
   }).then((r) => r.status);
 
-test("a query string does not reset the login attempt counter", async () => {
+test("a query string, case or trailing slash does not reset the login attempt counter", async () => {
+  const urls = [base, base + "/", base.replace("/login", "/LOGIN")];
   const statuses = [];
-  for (let i = 0; i < 11; i++) statuses.push(await attempt(`${base}?try=${i}`, "203.0.113.1"));
-  assert.equal(statuses.at(-1), 429, statuses.join(","));
+  for (let i = 0; i < 11; i++) statuses.push(await attempt(`${urls[i % 3]}?try=${i}`, "203.0.113.1"));
+  // Limit is 10 per 15 minutes; an empty body fails validation (400) after being counted.
+  assert.deepEqual(statuses, [...Array(10).fill(400), 429]);
 });
 
 test("behind the host's proxy each visitor has their own counter", async () => {

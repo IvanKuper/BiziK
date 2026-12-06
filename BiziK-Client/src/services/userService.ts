@@ -33,14 +33,3 @@ export const getBiz = () => {
     return false;
   }
 };
-
-// Get "UserId" payload from token
-export const getUserId = () => {
-  const token = sessionStorage.getItem("token");
-  if (!token) return "";
-  try {
-    return (jwt_decode(token) as any)._id as string;
-  } catch {
-    return "";
-  }
-};

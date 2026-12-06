@@ -1,86 +1,71 @@
 # BiziK
 
-כרטיסי ביקור עסקיים. לקוח בריאקט, שרת באקספרס.
+Digital business cards. Businesses sign up, create cards with a QR code and a call button, and anyone can browse and search them.
 
-תיקיות:
+**Live:** https://bizik.netlify.app (API on Render's free plan: the first request after a quiet spell can take ~30 s)
 
-`BiziK-Client`
+![Home page](docs/home.png)
+![All cards](docs/cards.png)
 
-`BiziK-Server`
+## Stack
 
-## מה צריך במחשב
+- **Client** (`BiziK-Client`): React 18, TypeScript, Vite, Tailwind CSS, Formik + Yup, React Router. Hosted on Netlify.
+- **Server** (`BiziK-Server`): Node 22, Express, MongoDB (Mongoose), JWT auth, bcrypt, Joi validation, Helmet, rate-limited login and sign-up. Hosted on Render with MongoDB Atlas.
 
-- נוד
-- חיבור למסד נתונים מסוג מונגו
+## Features
 
-## שרת
+- Sign up as a regular user or a business; sign in with JWT.
+- Business users create, edit and delete their own cards.
+- Public directory of all cards with search, a QR code per card and a tap-to-call link.
+- Light and dark mode.
 
-1. להיכנס לתיקייה:
+## Run locally
+
+Needs Node 22 and a MongoDB connection string.
+
+**Server**
 
 ```bash
 cd BiziK-Server
 npm install
+npm start          # http://localhost:8000
 ```
 
-2. ליצור קובץ סביבה בשם:
+Create `BiziK-Server/.env`:
 
-`.env`
+| Variable | Required | Meaning |
+|---|---|---|
+| `db` | yes | MongoDB connection string |
+| `secretKey` | yes | secret used to sign JWTs |
+| `PORT` | no | default `8000` |
+| `CLIENT_ORIGIN` | no | allowed client URLs, comma separated (for example `http://localhost:5173`); unset means any origin |
 
-שדות נדרשים (בלי לשתף ערכים אמיתיים):
-
-`db`
-
-`secretKey`
-
-אופציונלי:
-
-`PORT`
-
-ברירת מחדל לפורט:
-
-`8000`
-
-`CLIENT_ORIGIN`
-
-כתובות הלקוח שמותר להן לפנות לשרת, מופרדות בפסיק (לדוגמה `http://localhost:3000`). אם לא מגדירים, השרת מקבל בקשות מכל כתובת. בפרודקשן כדאי להגדיר.
-
-3. להריץ:
-
-```bash
-npm start
-```
-
-נקודות קצה:
-
-`/api/register`
-
-`/api/login`
-
-`/api/profile`
-
-`/api/cards`
-
-## לקוח
-
-1. להיכנס לתיקייה:
+**Client**
 
 ```bash
 cd BiziK-Client
 npm install
+npm start          # http://localhost:5173
 ```
 
-2. כתובת השרת המקומי כבר מוגדרת בקובץ:
+`BiziK-Client/.env` already points the client at the local server: `REACT_APP_API=http://localhost:8000/api/`.
 
-`.env`
+## API
 
-ערך לדוגמה:
+| Method | Path | Who |
+|---|---|---|
+| POST | `/api/register` | anyone |
+| POST | `/api/login` | anyone |
+| GET | `/api/profile` | signed in |
+| GET | `/api/cards` | anyone |
+| GET | `/api/cards/my-cards` | signed in |
+| GET | `/api/cards/:id` | signed in |
+| POST / PUT / DELETE | `/api/cards`, `/api/cards/:id` | business owner |
 
-`REACT_APP_API=http://localhost:8000/api/`
-
-3. להריץ:
+## Tests and build
 
 ```bash
-npm start
+cd BiziK-Server && npm test     # node:test
+cd BiziK-Client && npm test     # Vitest
+cd BiziK-Client && npm run build
 ```
-
-הלקוח נפתח בפורט ברירת המחדל של ריאקט (בדרך כלל 3000). קודם להרים את השרת.

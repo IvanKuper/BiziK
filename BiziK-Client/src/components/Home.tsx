@@ -25,23 +25,23 @@ const Home: FunctionComponent<HomeProps> = () => {
           <div className="absolute -right-24 top-20 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl" />
           <div className="absolute inset-0 opacity-[0.035] [background-image:linear-gradient(rgba(255,255,255,.8)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.8)_1px,transparent_1px)] [background-size:48px_48px]" />
 
-          <div className="relative mx-auto flex max-w-6xl items-center justify-between px-4 py-6">
+          <div className="relative mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6">
             <Link to="/" className="flex items-center gap-2">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-primary-700 shadow-lg shadow-primary-900/40">
                 <IdCard size={23} />
               </span>
-              <span className="text-2xl font-extrabold tracking-tight">BiziK</span>
+              <span className="text-xl font-extrabold tracking-tight sm:text-2xl">BiziK</span>
             </Link>
             <div className="flex items-center gap-2">
             <Link
               to="/all-cards"
-              className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 backdrop-blur transition hover:bg-white/10"
+              className="whitespace-nowrap rounded-full border border-white/15 bg-white/5 px-3 py-2 text-sm font-medium text-slate-200 backdrop-blur transition hover:bg-white/10 sm:px-4"
             >
               Browse cards
             </Link>
             <Link
               to="/about"
-              className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 backdrop-blur transition hover:bg-white/10"
+              className="whitespace-nowrap rounded-full border border-white/15 bg-white/5 px-3 py-2 text-sm font-medium text-slate-200 backdrop-blur transition hover:bg-white/10 sm:px-4"
             >
               About BiziK
             </Link>

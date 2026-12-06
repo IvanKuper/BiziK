@@ -3,9 +3,10 @@ const mongoose = require("mongoose");
 require("dotenv").config();
 const logger = require("./middlewares/logger");
 const app = express();
-// Two proxies in front (Cloudflare, then Render): with fewer, every visitor gets a proxy IP
-// (Render: one shared counter for all; Cloudflare: a new counter almost every request).
-app.set("trust proxy", 2);
+// On Render (seen in the request log): visitor -> Cloudflare -> Render load balancer -> local
+// proxy -> app, so the visitor is three hops back. With 1 every visitor looked like the load
+// balancer (one shared counter); with 2 like Cloudflare (a new counter almost every request).
+app.set("trust proxy", 3);
 const PORT = process.env.PORT || 8000;
 const cors = require("cors");
 const helmet = require("helmet");

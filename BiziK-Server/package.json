@@ -4,7 +4,7 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "node --test test/cards.test.js",
+    "test": "node --test test/cards.test.js test/rateLimit.test.js",
     "start": "node server.js"
   },
   "keywords": [],
@@ -22,6 +22,6 @@
     "joi": "^17.6.0",
     "jsonwebtoken": "^9.0.3",
     "lodash": "^4.17.21",
-    "mongoose": "^6.5.0"
+    "mongoose": "^6.13.13"
   }
 }

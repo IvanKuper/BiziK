@@ -3,6 +3,9 @@ const mongoose = require("mongoose");
 require("dotenv").config();
 const logger = require("./middlewares/logger");
 const app = express();
+// One proxy (Render's load balancer) in front: without this every visitor has the proxy's IP
+// and shares one login counter, so 10 bad logins by anyone lock everyone out.
+app.set("trust proxy", 1);
 const PORT = process.env.PORT || 8000;
 const cors = require("cors");
 const helmet = require("helmet");

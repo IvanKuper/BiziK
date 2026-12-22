@@ -128,7 +128,10 @@ test("a business adds a card; it shows in the list with a working call link", as
   await expect(page.getByRole("heading", { name: card.name })).toBeVisible(); // live preview
   await create.click();
   await toast(page, "Card Added Successfully!");
-  await expect(page).toHaveURL(/\/all-cards$/);
+  await expect(page).toHaveURL(/\/my-cards$/);
+  await expect(page.getByRole("heading", { name: card.name })).toBeVisible();
+
+  await page.goto("/all-cards");
 
   const item = page.locator("div", { has: page.getByRole("heading", { name: card.name }) }).last();
   await expect(page.getByRole("heading", { name: card.name })).toBeVisible();

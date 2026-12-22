@@ -1,0 +1,36 @@
+name: e2e
+on:
+  pull_request:
+  push:
+    branches: [master]
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm ci
+        working-directory: BiziK-Server
+      - run: npm ci
+        working-directory: BiziK-Client
+      # The same two lines build the client for Create React App and for Vite.
+      - run: npm run build
+        working-directory: BiziK-Client
+        env:
+          REACT_APP_API: http://127.0.0.1:5800/api/
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-results
+          path: test-results/

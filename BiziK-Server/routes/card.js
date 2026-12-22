@@ -107,10 +107,30 @@ router.delete("/:id", auth, bizOnly, async (req, res) => {
   }
 });
 
+const PAGE_SIZE = 12;
+const SEARCHED = ["business_name", "business_desc", "business_adress"];
+
 // Find All Cards in DB (public directory; owner id is not exposed)
+// ?q= searches; ?page= returns one page, with the number of matches in X-Total-Count.
+// Without ?page every card is returned, so an older client keeps working.
 router.get("/", async (req, res) => {
   try {
-    let cards = await Card.find().select("-user_id -__v");
+    const { q, page } = req.query;
+    const filter = {};
+    if (typeof q === "string" && q) {
+      const match = new RegExp(_.escapeRegExp(q.slice(0, 100)), "i");
+      filter.$or = SEARCHED.map((field) => ({ [field]: match }));
+    }
+    let query = Card.find(filter).select("-user_id -__v");
+    if (page) {
+      const number = Math.max(parseInt(page, 10) || 1, 1);
+      query = query
+        .sort({ _id: 1 })
+        .skip((number - 1) * PAGE_SIZE)
+        .limit(PAGE_SIZE);
+      res.set("X-Total-Count", String(await Card.countDocuments(filter)));
+    }
+    const cards = await query;
     res.status(200).send(cards);
   } catch (error) {
     res.status(400).send("Error in get Cards");

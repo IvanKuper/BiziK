@@ -9,6 +9,7 @@ import {
   getErrorMessage,
   successMsg,
 } from "../services/feedbackService";
+import { shrinkImage } from "../services/shrinkImage";
 import Footer from "./Footer";
 import { AlertCircle, IdCard, Loader2, Upload } from "lucide-react";
 
@@ -66,11 +67,9 @@ const Newcard: FunctionComponent<NewcardProps> = () => {
       errorMsg("Choose an image smaller than 2 MB");
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      formik.setFieldValue("business_image", reader.result as string);
-    };
-    reader.readAsDataURL(file);
+    shrinkImage(file).then((image) => {
+      formik.setFieldValue("business_image", image);
+    });
   };
   return (
     <>

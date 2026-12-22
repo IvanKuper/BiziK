@@ -27,6 +27,8 @@ app.use(
     origin: process.env.CLIENT_ORIGIN
       ? process.env.CLIENT_ORIGIN.split(",").map((value) => value.trim())
       : true,
+    // The card list's total; browsers hide custom headers from other origins unless listed
+    exposedHeaders: ["X-Total-Count"],
   })
 );
 

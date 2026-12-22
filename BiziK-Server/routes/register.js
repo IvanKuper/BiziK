@@ -9,8 +9,8 @@ const { signToken } = require("../utils/token");
 
 // Register Schema Validations
 const registerSchema = joi.object({
-  name: joi.string().required().min(2),
-  email: joi.string().required().min(6).max(1024).email(),
+  name: joi.string().trim().required().min(2).max(120),
+  email: joi.string().trim().lowercase().required().min(6).max(1024).email(),
   password: joi
     .string()
     .required()
@@ -26,17 +26,15 @@ const registerSchema = joi.object({
 router.post("/", rateLimit({ windowMs: 15 * 60 * 1000, max: 8 }), async (req, res) => {
   try {
     // Joi Validation
-    const { error } = registerSchema.validate(req.body);
+    const { error, value } = registerSchema.validate(req.body);
     if (error) return res.status(400).send(error.message);
 
     // Check if user exist
-    let user = await User.findOne({
-      email: req.body.email,
-    });
+    let user = await User.findByEmail(value.email);
     if (user) return res.status(400).send("User already exist");
 
     // Create user
-    user = new User(req.body);
+    user = new User(value);
 
     // Encryption to password
     const salt = await bcrypt.genSalt(10);

@@ -4,7 +4,7 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "node --test test/cards.test.js test/rateLimit.test.js",
+    "test": "node --test test/cards.test.js test/rateLimit.test.js test/paging.test.js",
     "start": "node server.js"
   },
   "keywords": [],

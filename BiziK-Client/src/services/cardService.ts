@@ -13,9 +13,9 @@ export const addCard = (newCard: Card): Promise<any> => {
   });
 };
 
-// Get All Cards
-export const getAllCards = (): Promise<any> => {
-  return axios.get(`${api}cards`);
+// Get one page of all cards, optionally searched
+export const getAllCards = (page: number, q: string): Promise<any> => {
+  return axios.get(`${api}cards`, { params: { page, q: q || undefined } });
 };
 
 // Get Card by Card ID

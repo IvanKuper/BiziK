@@ -117,6 +117,8 @@ const Mycards: FunctionComponent<MycardsProps> = () => {
                       src={card.business_image}
                       className="h-full w-full object-contain p-4"
                       alt={card.business_name}
+                      loading="lazy"
+                      decoding="async"
                     />
                   </div>
 

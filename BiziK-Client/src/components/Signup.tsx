@@ -9,7 +9,8 @@ import {
   getErrorMessage,
   successMsg,
 } from "../services/feedbackService";
-import { AlertCircle, UserPlus } from "lucide-react";
+import { AlertCircle, UserPlus, Loader2 } from "lucide-react";
+import WakingUp from "./WakingUp";
 
 interface SignupProps {}
 
@@ -31,7 +32,7 @@ const Signup: FunctionComponent<SignupProps> = () => {
       password: "",
     },
     validationSchema: yup.object({
-      name: yup.string().required().min(2),
+      name: yup.string().required().min(2).max(120),
       email: yup.string().required().min(6).max(1024).email(),
       password: yup
         .string()
@@ -46,7 +47,8 @@ const Signup: FunctionComponent<SignupProps> = () => {
     }),
     onSubmit: (values) => {
       let user: User = { ...values, biz: checkboxValue };
-      signup(user)
+      // Returned, so the button stays off until the answer arrives
+      return signup(user)
         .then((result) => {
           sessionStorage.setItem("token", result.data.token);
           successMsg("You Registered Successfully!");
@@ -97,7 +99,7 @@ const Signup: FunctionComponent<SignupProps> = () => {
               onBlur={formik.handleBlur}
             />
             {formik.touched.name && formik.errors.name ? (
-              <p className="mt-1.5 flex items-center gap-1 text-sm text-red-500">
+              <p className="mt-1.5 flex items-center gap-1 text-sm text-red-600 dark:text-red-400" role="alert">
                 <AlertCircle size={14} />
                 {formik.errors.name}
               </p>
@@ -114,6 +116,7 @@ const Signup: FunctionComponent<SignupProps> = () => {
             <input
               id="email"
               type="email"
+              autoComplete="email"
               className={inputClass(formik.touched.email, formik.errors.email)}
               placeholder="Email"
               name="email"
@@ -122,7 +125,7 @@ const Signup: FunctionComponent<SignupProps> = () => {
               onBlur={formik.handleBlur}
             />
             {formik.touched.email && formik.errors.email ? (
-              <p className="mt-1.5 flex items-center gap-1 text-sm text-red-500">
+              <p className="mt-1.5 flex items-center gap-1 text-sm text-red-600 dark:text-red-400" role="alert">
                 <AlertCircle size={14} />
                 {formik.errors.email}
               </p>
@@ -139,6 +142,7 @@ const Signup: FunctionComponent<SignupProps> = () => {
             <input
               id="password"
               type="password"
+              autoComplete="new-password"
               className={inputClass(
                 formik.touched.password,
                 formik.errors.password
@@ -150,7 +154,7 @@ const Signup: FunctionComponent<SignupProps> = () => {
               onBlur={formik.handleBlur}
             />
             {formik.touched.password && formik.errors.password ? (
-              <p className="mt-1.5 flex items-center gap-1 text-sm text-red-500">
+              <p className="mt-1.5 flex items-center gap-1 text-sm text-red-600 dark:text-red-400" role="alert">
                 <AlertCircle size={14} />
                 {formik.errors.password}
               </p>
@@ -158,12 +162,19 @@ const Signup: FunctionComponent<SignupProps> = () => {
           </div>
 
           <button
-            disabled={!(formik.isValid && formik.dirty)}
+            disabled={!(formik.isValid && formik.dirty) || formik.isSubmitting}
             type="submit"
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary-600 py-2.5 font-semibold text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <UserPlus size={18} /> Register
+            {formik.isSubmitting ? (
+              <Loader2 className="animate-spin" size={18} aria-label="Please wait" />
+            ) : (
+              <>
+                <UserPlus size={18} /> Register
+              </>
+            )}
           </button>
+          <div role="status">{formik.isSubmitting ? <WakingUp /> : null}</div>
 
           <label
             htmlFor="subscribe"

@@ -5,6 +5,7 @@ import { errorMsg, getErrorMessage } from "../services/feedbackService";
 import Footer from "./Footer";
 import Navbar from "./Navbar";
 import QrModal from "./QrModal";
+import WakingUp from "./WakingUp";
 import { Contact, Loader2, Phone, QrCode, Search } from "lucide-react";
 import { phoneLink } from "../services/phoneLink";
 
@@ -28,7 +29,6 @@ const Cards: FunctionComponent<AllcardsProps> = () => {
   const [qrCard, setQrCard] = useState<Card | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [isSlow, setIsSlow] = useState(false);
 
   // Ask the server once typing pauses
   useEffect(() => {
@@ -38,8 +38,6 @@ const Cards: FunctionComponent<AllcardsProps> = () => {
 
   useEffect(() => {
     let isStale = false;
-    // The free server sleeps when idle; say so instead of a silent spinner
-    const slowTimer = setTimeout(() => setIsSlow(true), 3000);
     fetchPage(1, query)
       .then((first) => {
         // The full count stays right even when a search has already started
@@ -54,12 +52,10 @@ const Cards: FunctionComponent<AllcardsProps> = () => {
         errorMsg(getErrorMessage(err, "Could not load cards."));
       })
       .finally(() => {
-        clearTimeout(slowTimer);
         if (!isStale) setIsLoading(false);
       });
     return () => {
       isStale = true;
-      clearTimeout(slowTimer);
     };
   }, [query]);
 
@@ -116,12 +112,7 @@ const Cards: FunctionComponent<AllcardsProps> = () => {
                 size={32}
                 aria-label="Loading cards"
               />
-              {isSlow && (
-                <p className="max-w-sm text-center text-sm text-slate-600 dark:text-slate-300">
-                  Waking up the free server. The first load can take up to a
-                  minute.
-                </p>
-              )}
+              <WakingUp />
             </div>
           ) : loadFailed ? (
             <p className="py-16 text-center text-slate-600 dark:text-slate-300">
@@ -185,11 +176,11 @@ const Cards: FunctionComponent<AllcardsProps> = () => {
             </div>
           ) : (
             <div className="flex flex-col items-center">
-              <h4 className="mt-5 text-center text-lg font-medium text-slate-600 dark:text-slate-300">
+              <p className="mt-5 text-center text-lg font-medium text-slate-600 dark:text-slate-300">
                 {list.query
                   ? "No cards match your search."
                   : "No cards have been added yet."}
-              </h4>
+              </p>
               {!list.query ? (
                 <img className="mt-5 max-w-xs" src="/nocards.png" alt="" />
               ) : null}

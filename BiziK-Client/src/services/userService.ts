@@ -23,13 +23,20 @@ export const getUser = (): Promise<any> => {
   });
 };
 
-// Get "Biz" payload from token
-export const getBiz = () => {
-  const token = sessionStorage.getItem("token");
-  if (!token) return false;
+// What the saved token says; nothing when it is missing, broken or expired
+const readToken = (): any => {
   try {
-    return Boolean((jwt_decode(token) as any).biz);
+    const payload: any = jwt_decode(sessionStorage.getItem("token") || "");
+    return payload.exp * 1000 < Date.now() ? null : payload;
   } catch {
-    return false;
+    return null;
   }
 };
+
+export const isSignedIn = () => Boolean(readToken());
+
+// Get "Biz" payload from token
+export const getBiz = () => Boolean(readToken()?.biz);
+
+// The free server sleeps when idle, so it is woken while the visitor is still reading the first page
+export const wakeServer = () => axios.get(`${api}health`).catch(() => {});

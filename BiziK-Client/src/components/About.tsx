@@ -32,9 +32,9 @@ const About: FunctionComponent<AboutProps> = () => {
             />
           </div>
           <div className="animate-fade-in rounded-2xl bg-white p-6 shadow-sm dark:bg-slate-900 sm:p-8">
-            <h1 className="mb-4 text-2xl font-bold text-slate-800 dark:text-slate-100">
+            <h2 className="mb-4 text-2xl font-bold text-slate-800 dark:text-slate-100">
               The Front of Your Business Card
-            </h1>
+            </h2>
             <p className="leading-relaxed text-slate-600 dark:text-slate-300">
               A business card represents two different entities: you and your
               business. Typically, designers separate these two entities when

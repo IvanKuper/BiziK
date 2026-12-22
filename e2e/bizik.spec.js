@@ -10,7 +10,7 @@ const card = {
   desc: "Best coffee in the test suite",
   address: "1 Test Street, Haifa",
   phone: "050-123 4567",
-  image: "http://127.0.0.1:5801/favicon.ico",
+  image: "https://example.com/logo.png",
 };
 
 let errors;

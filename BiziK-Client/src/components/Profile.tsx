@@ -34,7 +34,7 @@ const Profile: FunctionComponent<ProfileProps> = () => {
           <div className="animate-fade-in rounded-2xl bg-white p-8 text-center shadow-sm dark:bg-slate-900">
             <img
               src="/profile1.svg"
-              alt="profile"
+              alt=""
               className="mx-auto w-40"
             />
 
@@ -54,7 +54,7 @@ const Profile: FunctionComponent<ProfileProps> = () => {
                   Regular/Business{" "}
                 </strong>
                 {userProfile.biz ? (
-                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
                     Business <BadgeCheck size={16} />
                   </span>
                 ) : (

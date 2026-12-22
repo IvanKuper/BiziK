@@ -24,5 +24,14 @@ const userSchema = new mongoose.Schema({
   },
 });
 
+// Emails are stored in lower case, but older accounts may have capitals: exact spelling first, then any.
+// shortcut: the second search reads all users; add an index with this collation when there are thousands.
+userSchema.statics.findByEmail = async function (email) {
+  return (
+    (await this.findOne({ email })) ||
+    this.findOne({ email }).collation({ locale: "en", strength: 2 })
+  );
+};
+
 const User = mongoose.model("users", userSchema);
 module.exports = { User };

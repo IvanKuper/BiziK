@@ -1,6 +1,6 @@
 import { FunctionComponent, ReactElement, useEffect, useRef } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { getBiz } from "../services/userService";
+import { getBiz, isSignedIn } from "../services/userService";
 import { errorMsg } from "../services/feedbackService";
 
 interface ProtectedRouteProps {
@@ -12,7 +12,7 @@ const ProtectedRoute: FunctionComponent<ProtectedRouteProps> = ({
   children,
   bizOnly = false,
 }) => {
-  const isLogged = !!sessionStorage.getItem("token");
+  const isLogged = isSignedIn();
   const isBiz = isLogged && getBiz();
   const location = useLocation();
   const warnedFor = useRef<string | null>(null);

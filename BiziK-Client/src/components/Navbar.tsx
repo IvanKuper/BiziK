@@ -1,7 +1,7 @@
 import { FunctionComponent, useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { successMsg } from "../services/feedbackService";
-import { getBiz } from "../services/userService";
+import { getBiz, isSignedIn } from "../services/userService";
 import { useDarkMode } from "../hooks/useDarkMode";
 import { LogOut, Menu, Moon, Sun, X } from "lucide-react";
 
@@ -32,14 +32,10 @@ const Navbar: FunctionComponent<NavbarProps> = () => {
   const [user, setUser] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!sessionStorage.getItem("token")) {
-      setUser(false);
-      return;
-    }
-    setUser(Boolean(getBiz()));
+    setUser(getBiz());
   }, []);
 
-  const isLogged = Boolean(sessionStorage.getItem("token"));
+  const isLogged = isSignedIn();
 
   return (
     <nav className="sticky top-0 z-40 bg-gradient-to-r from-primary-700 via-primary-600 to-violet-600 shadow-md">
@@ -122,6 +118,7 @@ const Navbar: FunctionComponent<NavbarProps> = () => {
           <button
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label="Toggle menu"
+            aria-expanded={menuOpen}
             className="rounded-lg p-2 text-white transition-colors hover:bg-white/10"
           >
             {menuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -132,7 +129,7 @@ const Navbar: FunctionComponent<NavbarProps> = () => {
       {/* Mobile drawer */}
       <div
         className={`overflow-hidden transition-all duration-300 lg:hidden ${
-          menuOpen ? "max-h-96" : "max-h-0"
+          menuOpen ? "max-h-96" : "invisible max-h-0"
         }`}
       >
         <div className="flex flex-col gap-1 bg-primary-700/95 px-4 pb-4 pt-1">

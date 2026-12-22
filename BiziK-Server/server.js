@@ -50,7 +50,11 @@ if (require.main === module) {
       dbName: process.env.DB_NAME || "bizik",
     })
     .then(() => console.log("Connected To MongoDB"))
-    .catch((err) => console.log("Cannot connect to MongoDB:", err.message));
+    .catch((err) => {
+      // The driver does not try again after a failed start; stopping lets the host start the server again
+      console.log("Cannot connect to MongoDB:", err.message);
+      process.exit(1);
+    });
 }
 
 module.exports = app;

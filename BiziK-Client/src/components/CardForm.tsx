@@ -45,6 +45,9 @@ const CardForm: FunctionComponent<CardFormProps> = ({ initialValues, submitLabel
     // Sent as checked: without spaces around the text or dashes in the phone number
     onSubmit: (values) => onSubmit(schema.cast(values) as Card),
   });
+  // A picture saved before this rule existed turns the button off, so the reason shows at once
+  const imageError =
+    (formik.touched.business_image || initialValues.business_image) && formik.errors.business_image;
   const handleImageUpload = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -118,10 +121,10 @@ const CardForm: FunctionComponent<CardFormProps> = ({ initialValues, submitLabel
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
             />
-            {formik.touched.business_image && formik.errors.business_image ? (
+            {imageError ? (
               <p className="mt-1.5 flex items-center gap-1 text-sm text-red-600 dark:text-red-400" role="alert">
                 <AlertCircle size={14} />
-                {formik.errors.business_image}
+                {imageError}
               </p>
             ) : null}
           </div>

@@ -148,6 +148,35 @@ test("an expired sign-in leads to the sign-in page instead of errors", async ({ 
   await expect(page.getByRole("link", { name: "Login" }).first()).toBeVisible();
 });
 
+test("a sign-in the server refuses leads to the sign-in page with a reason", async ({ page }) => {
+  // Still valid by its date, but the signature is wrong (the same answer as for one that has just expired)
+  await page.goto("/about");
+  await page.evaluate((t) => sessionStorage.setItem("token", t), token.replace(/.{8}$/, "AAAAAAAA"));
+  await page.goto("/my-cards");
+  await expect(page).toHaveURL(/\/signin$/);
+  await expect(page.getByText("Please sign in to continue")).toBeVisible();
+});
+
+test("editing an older card whose picture the site cannot show says what is wrong", async ({ page }) => {
+  await enter(page);
+  await page.route("**/api/cards/old", (route) => route.fulfill({ json: { ...card, _id: "old", business_image: "http://example.com/a.png" } }));
+  await page.goto("/my-cards/edit/old");
+  await page.getByPlaceholder("Business name").fill("New name");
+  await expect(page.getByText("Use an address that starts with https://")).toBeVisible();
+});
+
+test("a page file that keeps failing slowly does not reload forever", async ({ page }) => {
+  await page.clock.install();
+  let asked = 0;
+  await page.route(/assets\/Allcards.*js/, async (route) => {
+    if (++asked < 6) await page.clock.fastForward(20000); // longer than any short time limit
+    await route.abort();
+  });
+  await page.goto("/all-cards").catch(() => {}); // interrupted by the reload
+  await page.waitForTimeout(3000);
+  expect(asked).toBeLessThan(4);
+});
+
 test("a tab left open during a release loads the new version instead of a blank page", async ({ page }) => {
   await page.goto("/");
   let gone = true;

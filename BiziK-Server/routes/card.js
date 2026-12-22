@@ -96,7 +96,7 @@ router.put("/:id", auth, bizOnly, async (req, res) => {
 // Delete Card by Id
 router.delete("/:id", auth, bizOnly, async (req, res) => {
   try {
-    const card = await Card.findOneAndRemove({
+    const card = await Card.findOneAndDelete({
       _id: req.params.id,
       user_id: req.payload._id,
     });

@@ -44,7 +44,6 @@ app.get("/api/health", (req, res) =>
 if (require.main === module) {
   mongoose
     .connect(process.env.db || process.env.MONGO_URI, {
-      useNewUrlParser: true,
       // Own database name, so several apps can share one free cluster
       dbName: process.env.DB_NAME || "bizik",
     })

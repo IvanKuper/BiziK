@@ -50,7 +50,7 @@ const Newcard: FunctionComponent<NewcardProps> = () => {
       addCard(values)
         .then((result) => {
           successMsg("Card Added Successfully!");
-          navigate("/all-cards");
+          navigate("/my-cards");
         })
         .catch((err) => {
           errorMsg(getErrorMessage(err, "Could not add the card."));

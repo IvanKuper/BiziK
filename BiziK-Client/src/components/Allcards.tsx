@@ -23,7 +23,7 @@ const Cards: FunctionComponent<AllcardsProps> = () => {
   const [search, setSearch] = useState<string>("");
   const [query, setQuery] = useState("");
   const [list, setList] = useState({ query: "", page: 1, cards: [] as Card[], matches: 0 });
-  const [total, setTotal] = useState(0);
+  const [total, setTotal] = useState<number | null>(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [qrCard, setQrCard] = useState<Card | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -42,9 +42,10 @@ const Cards: FunctionComponent<AllcardsProps> = () => {
     const slowTimer = setTimeout(() => setIsSlow(true), 3000);
     fetchPage(1, query)
       .then((first) => {
+        // The full count stays right even when a search has already started
+        if (!query) setTotal(first.matches);
         if (isStale) return;
         setList(first);
-        if (!query) setTotal(first.matches);
         setLoadFailed(false);
       })
       .catch((err) => {
@@ -86,7 +87,7 @@ const Cards: FunctionComponent<AllcardsProps> = () => {
             <Contact size={26} /> All BiziK Cards
           </h1>
           <p className="mb-6 min-h-5 text-center text-sm font-medium text-primary-600 dark:text-primary-400">
-            {isLoading
+            {isLoading || total === null
               ? ""
               : `${total} ${total === 1 ? "card" : "cards"}`}
           </p>
@@ -124,7 +125,9 @@ const Cards: FunctionComponent<AllcardsProps> = () => {
             </div>
           ) : loadFailed ? (
             <p className="py-16 text-center text-slate-600 dark:text-slate-300">
-              Could not load cards. Please refresh the page.
+              {query
+                ? "The search did not work. Change or clear it to try again."
+                : "Could not load cards. Please refresh the page."}
             </p>
           ) : list.cards.length ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">

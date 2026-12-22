@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import axios from "axios";
 import Allcards from "./Allcards";
 
-vi.mock("axios", () => ({ __esModule: true, default: { get: vi.fn() } }));
+vi.mock("axios", () => ({ __esModule: true, default: { get: vi.fn(), isAxiosError: () => false } }));
 
 const card = (n: number) => ({
   card_id: n,
@@ -50,6 +50,33 @@ test("shows the first page with the full count, and Load more brings the rest", 
   await screen.findByText("Business 13");
   expect(names()).toHaveLength(13);
   expect(screen.queryByRole("button", { name: "Load more" })).not.toBeInTheDocument();
+});
+
+test("a search typed during the first load still shows the full count, and late answers are dropped", async () => {
+  const answer = vi.mocked(axios.get).getMockImplementation()!;
+  const waiting: (() => void)[] = [];
+  vi.mocked(axios.get).mockImplementation(((url: string, config: any) =>
+    new Promise((resolve) => waiting.push(() => resolve(answer(url, config))))) as any);
+  show();
+  fireEvent.change(screen.getByLabelText("Search cards"), { target: { value: "Business 13" } });
+  await waitFor(() => expect(waiting).toHaveLength(2));
+  waiting[1]();
+  await screen.findByText("Business 13");
+  expect(screen.queryByText("0 cards")).not.toBeInTheDocument();
+  waiting[0]();
+  await screen.findByText("13 cards");
+  expect(names()).toEqual(["Business 13"]);
+});
+
+test("a failed search says so, and clearing it brings the cards back", async () => {
+  show();
+  await screen.findByText("Business 12");
+  const search = screen.getByLabelText("Search cards");
+  vi.mocked(axios.get).mockRejectedValueOnce(new Error("offline"));
+  fireEvent.change(search, { target: { value: "Business 13" } });
+  await screen.findByText("The search did not work. Change or clear it to try again.");
+  fireEvent.change(search, { target: { value: "" } });
+  await screen.findByText("Business 12");
 });
 
 test("search finds a card that is not on the first page, and clearing it goes back", async () => {

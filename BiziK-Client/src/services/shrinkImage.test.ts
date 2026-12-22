@@ -22,12 +22,16 @@ test("a large photo is redrawn at most 800 pixels wide as webp", async () => {
   expect([canvas.width, canvas.height]).toEqual([800, 400]);
 });
 
-test("the original stays when the redrawn copy would be bigger, or for an SVG", async () => {
+test("the original stays when the redrawn copy would be bigger", async () => {
   bitmap(100, 100);
   fakeCanvas("data:image/webp;base64," + "A".repeat(10000));
   expect(await shrinkImage(photo)).toMatch(/^data:image\/jpeg;base64,/);
-  const svg = new File(["<svg/>"], "a.svg", { type: "image/svg+xml" });
-  expect(await shrinkImage(svg)).toMatch(/^data:image\/svg\+xml;base64,/);
+});
+
+test.each(["image/svg+xml", "image/gif"])("%s is never redrawn", async (type) => {
+  bitmap(4000, 2000);
+  fakeCanvas("data:image/webp;base64,AA==");
+  expect(await shrinkImage(new File([new Uint8Array(3000)], "a", { type }))).toContain(`data:${type};base64,`);
 });
 
 test("an image the browser cannot redraw is kept as it is", async () => {

@@ -106,6 +106,7 @@ const CardForm: FunctionComponent<CardFormProps> = ({ initialValues, submitLabel
                 id="business_image_file"
                 type="file"
                 accept="image/*"
+                disabled={isShrinking}
                 onChange={handleImageUpload}
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />

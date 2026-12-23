@@ -38,7 +38,8 @@ const Newcard: FunctionComponent<NewcardProps> = () => {
               addCard(card)
                 .then(() => {
                   successMsg("Card Added Successfully!");
-                  navigate("/my-cards");
+                  // Not when the owner has moved on: another card may be open
+                  if (window.location.pathname === "/new-card") navigate("/my-cards");
                 })
                 .catch((err) => errorMsg(getErrorMessage(err, "Could not add the card.")))
             }

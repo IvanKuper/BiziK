@@ -27,14 +27,13 @@ interface MycardsProps {}
 
 const Mycards: FunctionComponent<MycardsProps> = () => {
   const [isBiz, setIsBiz] = useState<boolean>(false);
-  const [isChanged, setIsChanged] = useState<boolean>(false);
   const [search, setSearch] = useState<string>("");
   const [qrCard, setQrCard] = useState<Card | null>(null);
   const handleDelete = (card: Card) => {
     if (window.confirm(`${card.business_name} will be deleted, are you sure?`))
       deleteCard(card)
         .then(() => {
-          setIsChanged(!isChanged);
+          setCard((shown) => shown.filter((c) => c._id !== card._id));
           successMsg(`${card.business_name} Deleted!`);
         })
         .catch((err) => {
@@ -46,8 +45,6 @@ const Mycards: FunctionComponent<MycardsProps> = () => {
   const [loadFailed, setLoadFailed] = useState(false);
   useEffect(() => {
     setIsBiz(getBiz());
-    setIsLoading(true);
-    setLoadFailed(false);
     getCardByUserId()
       .then((result) => {
         setCard(result.data);
@@ -57,7 +54,7 @@ const Mycards: FunctionComponent<MycardsProps> = () => {
         errorMsg(getErrorMessage(err, "Could not load your cards."));
       })
       .finally(() => setIsLoading(false));
-  }, [isChanged]);
+  }, []);
 
   const filteredCards = card.filter((c) => {
     const q = search.toLocaleLowerCase();

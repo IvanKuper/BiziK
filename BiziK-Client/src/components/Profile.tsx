@@ -3,23 +3,21 @@ import { errorMsg, getErrorMessage } from "../services/feedbackService";
 import { getUser } from "../services/userService";
 import Footer from "./Footer";
 import Navbar from "./Navbar";
-import { BadgeCheck, User as UserIcon } from "lucide-react";
+import WakingUp from "./WakingUp";
+import { BadgeCheck, Loader2, User as UserIcon } from "lucide-react";
 
 interface ProfileProps {}
 
 const Profile: FunctionComponent<ProfileProps> = () => {
-  const [userProfile, setUserProfile] = useState<any>({
-    id: "",
-    name: "",
-    email: "",
-    biz: false,
-  });
+  const [userProfile, setUserProfile] = useState<any>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   useEffect(() => {
     getUser()
       .then((result) => {
         setUserProfile(result.data);
       })
       .catch((err) => {
+        setLoadFailed(true);
         errorMsg(getErrorMessage(err, "Could not load your profile."));
       });
   }, []);
@@ -38,6 +36,7 @@ const Profile: FunctionComponent<ProfileProps> = () => {
               className="mx-auto w-40"
             />
 
+            {userProfile ? (
             <div className="mt-6">
               <div className="text-xl font-bold text-slate-800 dark:text-slate-100">
                 {userProfile.name}
@@ -62,6 +61,16 @@ const Profile: FunctionComponent<ProfileProps> = () => {
                 )}
               </div>
             </div>
+            ) : loadFailed ? (
+              <p className="mt-6 text-slate-600 dark:text-slate-300">
+                Could not load your profile. Please refresh the page.
+              </p>
+            ) : (
+              <div className="mt-6 flex flex-col items-center gap-3" role="status">
+                <Loader2 className="animate-spin text-primary-600" size={28} aria-label="Loading your profile" />
+                <WakingUp />
+              </div>
+            )}
           </div>
         </div>
       </div>

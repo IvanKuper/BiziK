@@ -3,13 +3,14 @@ import { useFormik } from "formik";
 import * as yup from "yup";
 import { Card } from "../interfaces/Card";
 import { errorMsg } from "../services/feedbackService";
+import { useIsOpen } from "../hooks/useIsOpen";
 import { shrinkImage } from "../services/shrinkImage";
 import { AlertCircle, Loader2, Upload } from "lucide-react";
 
 interface CardFormProps {
   initialValues: Card;
   submitLabel: string;
-  onSubmit: (card: Card) => Promise<unknown>;
+  onSubmit: (card: Card, isOpen: () => boolean) => Promise<unknown>;
 }
 
 // The same limits as on the server
@@ -39,11 +40,12 @@ const fields = [
 
 const CardForm: FunctionComponent<CardFormProps> = ({ initialValues, submitLabel, onSubmit }) => {
   const [isShrinking, setIsShrinking] = useState(false);
+  const isOpen = useIsOpen();
   const formik = useFormik({
     initialValues,
     validationSchema: schema,
     // Sent as checked: without spaces around the text or dashes in the phone number
-    onSubmit: (values) => onSubmit(schema.cast(values) as Card),
+    onSubmit: (values) => onSubmit(schema.cast(values) as Card, isOpen),
   });
   // A picture saved before this rule existed turns the button off, so the reason shows at once
   const imageError =
@@ -106,6 +108,7 @@ const CardForm: FunctionComponent<CardFormProps> = ({ initialValues, submitLabel
                 id="business_image_file"
                 type="file"
                 accept="image/*"
+                disabled={isShrinking}
                 onChange={handleImageUpload}
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />

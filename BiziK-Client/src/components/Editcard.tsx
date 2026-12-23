@@ -22,8 +22,13 @@ const Editcard: FunctionComponent<EditcardProps> = () => {
   const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
+    let isStale = false;
+    // Back or Forward can lead straight from one card to another: never keep the old card in the form
+    setCard(null);
+    setLoadFailed(false);
     getCardById(id as string)
-      .then(({ data }) =>
+      .then(({ data }) => {
+        if (isStale) return;
         // Only what the form edits; the server refuses anything else
         setCard({
           business_name: data.business_name,
@@ -31,12 +36,16 @@ const Editcard: FunctionComponent<EditcardProps> = () => {
           business_adress: data.business_adress,
           business_phone: data.business_phone,
           business_image: data.business_image,
-        })
-      )
+        });
+      })
       .catch((err) => {
+        if (isStale) return;
         setLoadFailed(true);
         errorMsg(getErrorMessage(err, "Could not load the card."));
       });
+    return () => {
+      isStale = true;
+    };
   }, [id]);
 
   return (
@@ -51,13 +60,14 @@ const Editcard: FunctionComponent<EditcardProps> = () => {
             <CardForm
               initialValues={card}
               submitLabel="Edit Card"
-              onSubmit={(changed) =>
+              onSubmit={(changed, isOpen) =>
                 editCard({ ...changed, _id: id })
                   .then(() => {
-                    successMsg("Done!");
-                    navigate("/my-cards");
+                    successMsg(`Done! ${changed.business_name} was saved`);
+                    // Not when the owner has moved on: another card may be open
+                    if (isOpen()) navigate("/my-cards");
                   })
-                  .catch((err) => errorMsg(getErrorMessage(err, "Could not update the card.")))
+                  .catch((err) => errorMsg(`${card.business_name}: ${getErrorMessage(err, "Could not update the card.")}`))
               }
             />
           ) : loadFailed ? (

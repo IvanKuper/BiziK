@@ -11,11 +11,13 @@ import {
 } from "../services/feedbackService";
 import { AlertCircle, LogIn, Loader2 } from "lucide-react";
 import WakingUp from "./WakingUp";
+import { useIsOpen } from "../hooks/useIsOpen";
 
 interface SigninProps {}
 
 const Signin: FunctionComponent<SigninProps> = () => {
   const navigate = useNavigate();
+  const isOpen = useIsOpen();
   const formik = useFormik({
     initialValues: {
       email: "",
@@ -34,6 +36,8 @@ const Signin: FunctionComponent<SigninProps> = () => {
       // Returned, so the button stays off until the answer arrives
       return signin(values)
         .then((result) => {
+          // Left meanwhile: not signed in behind the visitor's back, maybe over another account
+          if (!isOpen()) return;
           sessionStorage.setItem("token", result.data.token);
           successMsg("Hi, nice to meet you!");
           navigate("/all-cards");

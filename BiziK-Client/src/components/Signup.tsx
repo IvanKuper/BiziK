@@ -11,6 +11,7 @@ import {
 } from "../services/feedbackService";
 import { AlertCircle, UserPlus, Loader2 } from "lucide-react";
 import WakingUp from "./WakingUp";
+import { useIsOpen } from "../hooks/useIsOpen";
 
 interface SignupProps {}
 
@@ -25,6 +26,7 @@ const Signup: FunctionComponent<SignupProps> = () => {
     }
   };
   const navigate = useNavigate();
+  const isOpen = useIsOpen();
   const formik = useFormik({
     initialValues: {
       name: "",
@@ -50,6 +52,7 @@ const Signup: FunctionComponent<SignupProps> = () => {
       // Returned, so the button stays off until the answer arrives
       return signup(user)
         .then((result) => {
+          if (!isOpen()) return successMsg("Your account was created. You can sign in now.");
           sessionStorage.setItem("token", result.data.token);
           successMsg("You Registered Successfully!");
           if (checkboxValue === true) {

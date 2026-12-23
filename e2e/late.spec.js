@@ -46,6 +46,13 @@ const hold = async (page, method, path) => {
 const edit = (page, { _id }) => page.locator(`a[href$="edit/${_id}"]`).click();
 const myCards = (page) => page.locator('a[href="/my-cards"]:visible').last().click();
 const name = (page) => page.getByPlaceholder("Business name");
+const fillThird = async (page) => {
+  await name(page).fill("Third");
+  await page.getByPlaceholder("Description").fill("Third card");
+  await page.getByPlaceholder("Address").fill("3 Test Street");
+  await page.getByPlaceholder("Phone").fill("0501234567");
+  await page.getByPlaceholder("Or paste an image URL").fill("https://example.com/a.png");
+};
 
 test("going back from one edit form to another shows and saves the right card", async ({ page, request }) => {
   await page.goto("/my-cards");
@@ -82,11 +89,7 @@ test("a slow save does not close the form of the next card", async ({ page }) =>
 
 test("a slow new card does not close the form opened after it", async ({ page }) => {
   await page.goto("/new-card");
-  await name(page).fill("Third");
-  await page.getByPlaceholder("Description").fill("Third card");
-  await page.getByPlaceholder("Address").fill("3 Test Street");
-  await page.getByPlaceholder("Phone").fill("0501234567");
-  await page.getByPlaceholder("Or paste an image URL").fill("https://example.com/a.png");
+  await fillThird(page);
   const release = await hold(page, "POST", "/cards");
   await page.getByRole("button", { name: "Create Card" }).click();
   await myCards(page);
@@ -136,4 +139,74 @@ test("while a picture is being read no other can be chosen", async ({ page }) =>
   await page.evaluate(() => window.pictureRead());
   await expect(page.getByAltText("Business preview")).toBeVisible();
   await expect(input).toBeEnabled();
+});
+
+test("a saved form closes also when its address ends with a slash", async ({ page }) => {
+  await page.goto("/new-card/");
+  await fillThird(page);
+  await page.getByRole("button", { name: "Create Card" }).click();
+  await expect(page).toHaveURL(/\/my-cards$/);
+  await expect(page.getByRole("heading", { name: "Third" })).toHaveCount(1);
+  await page.goto(`/my-cards/edit/${first._id}/`);
+  await expect(name(page)).toHaveValue("Bakery");
+  await page.getByPlaceholder("Description").fill("New text");
+  await page.getByRole("button", { name: "Edit Card" }).click();
+  await expect(page).toHaveURL(/\/my-cards$/);
+});
+
+test("a slow new card does not close a second new-card form", async ({ page }) => {
+  await page.goto("/new-card");
+  await fillThird(page);
+  const release = await hold(page, "POST", "/cards");
+  await page.getByRole("button", { name: "Create Card" }).click();
+  await myCards(page);
+  await page.locator('a[href="/new-card"]:visible').first().click();
+  await name(page).fill("Half typed");
+  await release();
+  await expect(page).toHaveURL(/\/new-card$/);
+  await expect(name(page)).toHaveValue("Half typed");
+});
+
+test("a slow save does not close the same card opened again", async ({ page }) => {
+  await page.goto("/my-cards");
+  await edit(page, first);
+  await expect(name(page)).toHaveValue("Bakery");
+  await page.getByPlaceholder("Description").fill("New text");
+  const release = await hold(page, "PUT", `/cards/${first._id}`);
+  await page.getByRole("button", { name: "Edit Card" }).click();
+  await myCards(page);
+  await edit(page, first);
+  await expect(page.getByPlaceholder("Description")).toHaveValue("New text");
+  await name(page).fill("Half typed");
+  await release();
+  await expect(page).toHaveURL(new RegExp(first._id));
+  await expect(name(page)).toHaveValue("Half typed");
+});
+
+test("a slow sign-in or sign-up does not close the form opened after it", async ({ page }, info) => {
+  const email = page.getByPlaceholder("Email", { exact: true });
+  const mine = `late-${stamp}-${info.testId}-${info.retry}@example.com`;
+  const type = async (address) => {
+    await email.fill(address);
+    await page.getByPlaceholder("Password").fill("Test1234pass");
+  };
+  await page.goto("/signin");
+  await type(mine);
+  const signedIn = await hold(page, "POST", "/login");
+  await page.getByRole("button", { name: "Login" }).click();
+  await page.getByRole("link", { name: "Click here to Register" }).click();
+  await expect(page.getByRole("button", { name: "Register" })).toBeVisible();
+  await type(`new-${mine}`);
+  await signedIn();
+  await expect(page).toHaveURL(/\/signup$/);
+  await expect(email).toHaveValue(`new-${mine}`);
+  await page.getByPlaceholder("Name...").fill("Flora");
+  const signedUp = await hold(page, "POST", "/register");
+  await page.getByRole("button", { name: "Register" }).click();
+  await page.getByRole("link", { name: "Click to Login" }).click();
+  await expect(page.getByRole("button", { name: "Login" })).toBeVisible();
+  await email.fill("half@typed");
+  await signedUp();
+  await expect(page).toHaveURL(/\/signin$/);
+  await expect(email).toHaveValue("half@typed");
 });

@@ -60,12 +60,12 @@ const Editcard: FunctionComponent<EditcardProps> = () => {
             <CardForm
               initialValues={card}
               submitLabel="Edit Card"
-              onSubmit={(changed) =>
+              onSubmit={(changed, isOpen) =>
                 editCard({ ...changed, _id: id })
                   .then(() => {
                     successMsg("Done!");
                     // Not when the owner has moved on: another card may be open
-                    if (window.location.pathname === `/my-cards/edit/${id}`) navigate("/my-cards");
+                    if (isOpen()) navigate("/my-cards");
                   })
                   .catch((err) => errorMsg(getErrorMessage(err, "Could not update the card.")))
               }

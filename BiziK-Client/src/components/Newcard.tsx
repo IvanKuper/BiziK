@@ -34,12 +34,12 @@ const Newcard: FunctionComponent<NewcardProps> = () => {
           <CardForm
             initialValues={initial}
             submitLabel="Create Card"
-            onSubmit={(card) =>
+            onSubmit={(card, isOpen) =>
               addCard(card)
                 .then(() => {
                   successMsg("Card Added Successfully!");
                   // Not when the owner has moved on: another card may be open
-                  if (window.location.pathname === "/new-card") navigate("/my-cards");
+                  if (isOpen()) navigate("/my-cards");
                 })
                 .catch((err) => errorMsg(getErrorMessage(err, "Could not add the card.")))
             }

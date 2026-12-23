@@ -11,6 +11,7 @@ import {
 } from "../services/feedbackService";
 import { AlertCircle, UserPlus, Loader2 } from "lucide-react";
 import WakingUp from "./WakingUp";
+import { useIsOpen } from "../hooks/useIsOpen";
 
 interface SignupProps {}
 
@@ -25,6 +26,7 @@ const Signup: FunctionComponent<SignupProps> = () => {
     }
   };
   const navigate = useNavigate();
+  const isOpen = useIsOpen();
   const formik = useFormik({
     initialValues: {
       name: "",
@@ -52,6 +54,7 @@ const Signup: FunctionComponent<SignupProps> = () => {
         .then((result) => {
           sessionStorage.setItem("token", result.data.token);
           successMsg("You Registered Successfully!");
+          if (!isOpen()) return;
           if (checkboxValue === true) {
             navigate("/new-card");
           } else {

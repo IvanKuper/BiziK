@@ -163,6 +163,8 @@ test("a slow new card does not close a second new-card form", async ({ page }) =
   const release = await hold(page, "POST", "/cards");
   await page.getByRole("button", { name: "Create Card" }).click();
   await myCards(page);
+  // The first form has to be gone: a slower browser still shows it for a moment
+  await expect(page.getByRole("heading", { level: 1, name: "My BiziK Cards" })).toBeVisible();
   await page.locator('a[href="/new-card"]:visible').first().click();
   await name(page).fill("Half typed");
   await release();

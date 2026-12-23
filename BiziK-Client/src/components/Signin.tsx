@@ -36,9 +36,11 @@ const Signin: FunctionComponent<SigninProps> = () => {
       // Returned, so the button stays off until the answer arrives
       return signin(values)
         .then((result) => {
+          // Left meanwhile: not signed in behind the visitor's back, maybe over another account
+          if (!isOpen()) return;
           sessionStorage.setItem("token", result.data.token);
           successMsg("Hi, nice to meet you!");
-          if (isOpen()) navigate("/all-cards");
+          navigate("/all-cards");
         })
         .catch((err) => {
           errorMsg(getErrorMessage(err, "Could not sign in."));

@@ -63,11 +63,11 @@ const Editcard: FunctionComponent<EditcardProps> = () => {
               onSubmit={(changed, isOpen) =>
                 editCard({ ...changed, _id: id })
                   .then(() => {
-                    successMsg("Done!");
+                    successMsg(`Done! ${changed.business_name} was saved`);
                     // Not when the owner has moved on: another card may be open
                     if (isOpen()) navigate("/my-cards");
                   })
-                  .catch((err) => errorMsg(getErrorMessage(err, "Could not update the card.")))
+                  .catch((err) => errorMsg(`${card.business_name}: ${getErrorMessage(err, "Could not update the card.")}`))
               }
             />
           ) : loadFailed ? (

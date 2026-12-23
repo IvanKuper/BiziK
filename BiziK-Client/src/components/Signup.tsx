@@ -52,9 +52,9 @@ const Signup: FunctionComponent<SignupProps> = () => {
       // Returned, so the button stays off until the answer arrives
       return signup(user)
         .then((result) => {
+          if (!isOpen()) return successMsg("Your account was created. You can sign in now.");
           sessionStorage.setItem("token", result.data.token);
           successMsg("You Registered Successfully!");
-          if (!isOpen()) return;
           if (checkboxValue === true) {
             navigate("/new-card");
           } else {

@@ -23,6 +23,8 @@ test.beforeEach(async ({ page, request }, info) => {
   first = await add("Bakery", "1 Bread Street");
   second = await add("Flowers", "2 Rose Street");
   await page.addInitScript((t) => sessionStorage.setItem("token", t), token);
+  // Each test is its own visitor: the server allows ten sign-ins in a quarter of an hour
+  await page.setExtraHTTPHeaders({ "X-Forwarded-For": `198.19.${info.workerIndex % 250}.${Math.floor(Math.random() * 250)}` });
 });
 
 // Keeps the first matching answer back until the returned function is called
@@ -46,6 +48,7 @@ const hold = async (page, method, path) => {
 const edit = (page, { _id }) => page.locator(`a[href$="edit/${_id}"]`).click();
 const myCards = (page) => page.locator('a[href="/my-cards"]:visible').last().click();
 const name = (page) => page.getByPlaceholder("Business name");
+const tokenIn = (page) => page.evaluate(() => sessionStorage.getItem("token"));
 const fillThird = async (page) => {
   await name(page).fill("Third");
   await page.getByPlaceholder("Description").fill("Third card");
@@ -186,6 +189,7 @@ test("a slow save does not close the same card opened again", async ({ page }) =
 test("a slow sign-in or sign-up does not close the form opened after it", async ({ page }, info) => {
   const email = page.getByPlaceholder("Email", { exact: true });
   const mine = `late-${stamp}-${info.testId}-${info.retry}@example.com`;
+  const next = `next-${Date.now()}@example.com`; // the part before the @ may be 64 letters long
   const type = async (address) => {
     await email.fill(address);
     await page.getByPlaceholder("Password").fill("Test1234pass");
@@ -196,17 +200,75 @@ test("a slow sign-in or sign-up does not close the form opened after it", async 
   await page.getByRole("button", { name: "Login" }).click();
   await page.getByRole("link", { name: "Click here to Register" }).click();
   await expect(page.getByRole("button", { name: "Register" })).toBeVisible();
-  await type(`new-${mine}`);
+  await type(next);
   await signedIn();
   await expect(page).toHaveURL(/\/signup$/);
-  await expect(email).toHaveValue(`new-${mine}`);
+  await expect(email).toHaveValue(next);
+  await expect(page.getByText("nice to meet you")).toHaveCount(0);
   await page.getByPlaceholder("Name...").fill("Flora");
   const signedUp = await hold(page, "POST", "/register");
   await page.getByRole("button", { name: "Register" }).click();
   await page.getByRole("link", { name: "Click to Login" }).click();
   await expect(page.getByRole("button", { name: "Login" })).toBeVisible();
   await email.fill("half@typed");
+  await page.evaluate(() => sessionStorage.removeItem("token"));
   await signedUp();
   await expect(page).toHaveURL(/\/signin$/);
   await expect(email).toHaveValue("half@typed");
+  await expect(page.getByText("Your account was created. You can sign in now.")).toBeVisible();
+  expect(await tokenIn(page)).toBeNull();
+});
+
+test("a sign-in answered after the visitor left does not sign in halfway", async ({ page }, info) => {
+  await page.goto("/signin");
+  await page.evaluate(() => sessionStorage.removeItem("token"));
+  await page.getByPlaceholder("Email").fill(`late-${stamp}-${info.testId}-${info.retry}@example.com`);
+  await page.getByPlaceholder("Password").fill("Test1234pass");
+  const answer = await hold(page, "POST", "/login");
+  await page.getByRole("button", { name: "Login" }).click();
+  await page.getByRole("link", { name: "BiziK home" }).click();
+  await page.getByRole("link", { name: "About BiziK" }).first().click();
+  await expect(page).toHaveURL(/\/about$/);
+  await answer();
+  await expect(page.getByText("nice to meet you")).toHaveCount(0);
+  expect(await tokenIn(page)).toBeNull();
+  await expect(page.locator('a[href="/signin"]:visible').first()).toBeVisible();
+});
+
+test("a slow sign-in to one account does not replace the next one", async ({ page, request }, info) => {
+  const mine = `late-${stamp}-${info.testId}-${info.retry}@example.com`;
+  const other = `other-${Date.now()}@example.com`;
+  await request.post(`${API}/register`, {
+    headers: { "X-Forwarded-For": `198.19.${info.workerIndex % 250}.${Math.floor(Math.random() * 250)}` },
+    data: { name: "Second", email: other, password: "Test1234pass", biz: false },
+  });
+  const signIn = async (address) => {
+    await page.getByPlaceholder("Email").fill(address);
+    await page.getByPlaceholder("Password").fill("Test1234pass");
+    await page.getByRole("button", { name: "Login" }).click();
+  };
+  await page.goto("/signin");
+  await page.evaluate(() => sessionStorage.removeItem("token"));
+  const answer = await hold(page, "POST", "/login");
+  await signIn(mine);
+  await page.getByRole("link", { name: "Click here to Register" }).click();
+  await page.getByRole("link", { name: "Click to Login" }).click();
+  await expect(page.getByRole("button", { name: "Login" })).toBeVisible();
+  await signIn(other);
+  await expect(page).toHaveURL(/\/all-cards$/);
+  const second = await tokenIn(page);
+  await answer();
+  expect(await tokenIn(page)).toBe(second);
+});
+
+test("messages about a saved or failed card carry its name", async ({ page }) => {
+  await page.goto(`/my-cards/edit/${first._id}`);
+  await expect(name(page)).toHaveValue("Bakery");
+  await page.getByPlaceholder("Description").fill("New text");
+  await page.route(`**/api/cards/${first._id}`, (route) => (route.request().method() === "PUT" ? route.abort() : route.fallback()));
+  await page.getByRole("button", { name: "Edit Card" }).click();
+  await expect(page.getByText("Bakery: Cannot connect to the server. Please try again.")).toBeVisible();
+  await page.unroute(`**/api/cards/${first._id}`);
+  await page.getByRole("button", { name: "Edit Card" }).click();
+  await expect(page.getByText("Bakery was saved")).toBeVisible();
 });

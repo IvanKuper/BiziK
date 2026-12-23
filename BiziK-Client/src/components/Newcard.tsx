@@ -37,11 +37,11 @@ const Newcard: FunctionComponent<NewcardProps> = () => {
             onSubmit={(card, isOpen) =>
               addCard(card)
                 .then(() => {
-                  successMsg("Card Added Successfully!");
+                  successMsg(`${card.business_name}: Card Added Successfully!`);
                   // Not when the owner has moved on: another card may be open
                   if (isOpen()) navigate("/my-cards");
                 })
-                .catch((err) => errorMsg(getErrorMessage(err, "Could not add the card.")))
+                .catch((err) => errorMsg(`${card.business_name}: ${getErrorMessage(err, "Could not add the card.")}`))
             }
           />
         </div>

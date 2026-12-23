@@ -57,7 +57,7 @@ npm start          # http://localhost:5173
 | POST | `/api/register` | anyone |
 | POST | `/api/login` | anyone |
 | GET | `/api/profile` | signed in |
-| GET | `/api/cards` | anyone |
+| GET | `/api/cards` (`?q=` searches, `?page=` returns 12 and the total in `X-Total-Count`) | anyone |
 | GET | `/api/cards/my-cards` | signed in |
 | GET | `/api/cards/:id` | signed in |
 | POST / PUT / DELETE | `/api/cards`, `/api/cards/:id` | business owner |

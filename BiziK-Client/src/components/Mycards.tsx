@@ -11,6 +11,7 @@ import { getBiz } from "../services/userService";
 import Footer from "./Footer";
 import Navbar from "./Navbar";
 import QrModal from "./QrModal";
+import WakingUp from "./WakingUp";
 import {
   Contact,
   Loader2,
@@ -76,8 +77,10 @@ const Mycards: FunctionComponent<MycardsProps> = () => {
           <h1 className="mb-1 flex flex-wrap items-center justify-center gap-2 text-center text-2xl font-bold text-slate-800 dark:text-slate-100">
             <Contact size={26} /> My BiziK Cards
           </h1>
-          <p className="mb-6 text-center text-sm font-medium text-primary-600 dark:text-primary-400">
-            {card.length} {card.length === 1 ? "card" : "cards"}
+          <p className="mb-6 min-h-5 text-center text-sm font-medium text-primary-600 dark:text-primary-400">
+            {isLoading || loadFailed
+              ? ""
+              : `${card.length} ${card.length === 1 ? "card" : "cards"}`}
           </p>
 
           <div className="relative mx-auto mb-8 max-w-md">
@@ -88,18 +91,20 @@ const Mycards: FunctionComponent<MycardsProps> = () => {
             <input
               onChange={(e) => setSearch(e.target.value)}
               type="text"
+              aria-label="Search my cards"
               className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-slate-800 outline-none transition-colors focus:ring-2 focus:ring-primary-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
               placeholder="Search Card Name, Description or Address"
             />
           </div>
 
           {isLoading ? (
-            <div className="flex justify-center py-16" role="status">
+            <div className="flex flex-col items-center gap-3 py-16" role="status">
               <Loader2
                 className="animate-spin text-primary-600"
                 size={32}
                 aria-label="Loading cards"
               />
+              <WakingUp />
             </div>
           ) : loadFailed ? (
             <p className="py-16 text-center text-slate-600 dark:text-slate-300">
@@ -117,6 +122,8 @@ const Mycards: FunctionComponent<MycardsProps> = () => {
                       src={card.business_image}
                       className="h-full w-full object-contain p-4"
                       alt={card.business_name}
+                      loading="lazy"
+                      decoding="async"
                     />
                   </div>
 
@@ -140,9 +147,9 @@ const Mycards: FunctionComponent<MycardsProps> = () => {
                   ) : null}
 
                   <div className="flex flex-1 flex-col p-5">
-                    <h3 className="text-center text-lg font-bold text-slate-800 dark:text-slate-100">
+                    <h2 className="text-center text-lg font-bold text-slate-800 dark:text-slate-100">
                       {card.business_name}
-                    </h3>
+                    </h2>
 
                     <div className="my-3 flex justify-center gap-2">
                       <a
@@ -178,11 +185,11 @@ const Mycards: FunctionComponent<MycardsProps> = () => {
             </div>
           ) : (
             <div className="flex flex-col items-center">
-              <h4 className="mt-5 text-center text-lg font-medium text-slate-600 dark:text-slate-300">
+              <p className="mt-5 text-center text-lg font-medium text-slate-600 dark:text-slate-300">
                 {card.length
                   ? "No cards match your search."
                   : "No cards have been added yet."}
-              </h4>
+              </p>
               {!card.length ? (
                 <img className="mt-5 max-w-xs" src="/nocards.png" alt="" />
               ) : null}

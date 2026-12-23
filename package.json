@@ -1,0 +1,11 @@
+{
+  "name": "bizik-e2e",
+  "private": true,
+  "description": "End-to-end tests for the whole app (API + client). The client and server have their own package.json.",
+  "scripts": {
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

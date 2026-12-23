@@ -19,7 +19,16 @@ const cardSchema = joi.object({
     .min(9)
     .max(10)
     .regex(/^0[2-9]\d{7,8}$/),
-  business_image: joi.string().trim().required().max(2000000),
+  // The website only shows pictures from these two (its Content-Security-Policy)
+  business_image: joi
+    .string()
+    .trim()
+    .required()
+    .max(2000000)
+    .regex(/^(data:image\/|https:\/\/)/i)
+    .messages({
+      "string.pattern.base": "The image must be a picture file or an https:// address",
+    }),
 });
 
 // Random Card ID
@@ -35,11 +44,11 @@ const randomCardId = async () => {
 router.post("/", auth, bizOnly, async (req, res) => {
   try {
     // Joi Validation
-    const { error } = cardSchema.validate(req.body);
+    const { error, value } = cardSchema.validate(req.body);
     if (error) return res.status(400).send(error.message);
 
     // Adding CardID + User_id
-    let card = new Card(req.body);
+    let card = new Card(value);
     card.card_id = await randomCardId();
     card.user_id = req.payload._id;
 
@@ -78,13 +87,13 @@ router.get("/:id", auth, async (req, res) => {
 // Edit Card by ID
 router.put("/:id", auth, bizOnly, async (req, res) => {
   try {
-    const { error } = cardSchema.validate(req.body);
+    const { error, value } = cardSchema.validate(req.body);
     if (error) return res.status(400).send(error.message);
 
     let card = await Card.findOneAndUpdate(
       { _id: req.params.id, user_id: req.payload._id },
-      req.body,
-      { new: true }
+      value,
+      { returnDocument: "after" }
     );
     if (!card) return res.status(404).send("Card was not found");
     res.status(200).send(card);
@@ -96,7 +105,7 @@ router.put("/:id", auth, bizOnly, async (req, res) => {
 // Delete Card by Id
 router.delete("/:id", auth, bizOnly, async (req, res) => {
   try {
-    const card = await Card.findOneAndRemove({
+    const card = await Card.findOneAndDelete({
       _id: req.params.id,
       user_id: req.payload._id,
     });
@@ -107,10 +116,30 @@ router.delete("/:id", auth, bizOnly, async (req, res) => {
   }
 });
 
+const PAGE_SIZE = 12;
+const SEARCHED = ["business_name", "business_desc", "business_adress"];
+
 // Find All Cards in DB (public directory; owner id is not exposed)
+// ?q= searches; ?page= returns one page, with the number of matches in X-Total-Count.
+// Without ?page every card is returned, so an older client keeps working.
 router.get("/", async (req, res) => {
   try {
-    let cards = await Card.find().select("-user_id -__v");
+    const { q, page } = req.query;
+    const filter = {};
+    if (typeof q === "string" && q) {
+      const match = new RegExp(_.escapeRegExp(q.slice(0, 100)), "i");
+      filter.$or = SEARCHED.map((field) => ({ [field]: match }));
+    }
+    let query = Card.find(filter).select("-user_id -__v");
+    if (page) {
+      const number = Math.max(parseInt(page, 10) || 1, 1);
+      query = query
+        .sort({ _id: 1 })
+        .skip((number - 1) * PAGE_SIZE)
+        .limit(PAGE_SIZE);
+      res.set("X-Total-Count", String(await Card.countDocuments(filter)));
+    }
+    const cards = await query;
     res.status(200).send(cards);
   } catch (error) {
     res.status(400).send("Error in get Cards");

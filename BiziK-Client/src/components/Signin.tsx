@@ -9,7 +9,8 @@ import {
   getErrorMessage,
   successMsg,
 } from "../services/feedbackService";
-import { AlertCircle, LogIn } from "lucide-react";
+import { AlertCircle, LogIn, Loader2 } from "lucide-react";
+import WakingUp from "./WakingUp";
 
 interface SigninProps {}
 
@@ -30,7 +31,8 @@ const Signin: FunctionComponent<SigninProps> = () => {
       password: yup.string().required("Password is Required").min(8).max(1024),
     }),
     onSubmit: (values: User) => {
-      signin(values)
+      // Returned, so the button stays off until the answer arrives
+      return signin(values)
         .then((result) => {
           sessionStorage.setItem("token", result.data.token);
           successMsg("Hi, nice to meet you!");
@@ -61,6 +63,7 @@ const Signin: FunctionComponent<SigninProps> = () => {
             <input
               id="email"
               type="email"
+              autoComplete="email"
               className={`w-full rounded-lg border px-3 py-2.5 text-slate-800 outline-none transition-colors focus:ring-2 focus:ring-primary-500 dark:bg-slate-800 dark:text-slate-100 ${
                 formik.touched.email && formik.errors.email
                   ? "border-red-400"
@@ -73,7 +76,7 @@ const Signin: FunctionComponent<SigninProps> = () => {
               onBlur={formik.handleBlur}
             />
             {formik.touched.email && formik.errors.email ? (
-              <p className="mt-1.5 flex items-center gap-1 text-sm text-red-500">
+              <p className="mt-1.5 flex items-center gap-1 text-sm text-red-600 dark:text-red-400" role="alert">
                 <AlertCircle size={14} />
                 {formik.errors.email}
               </p>
@@ -90,6 +93,7 @@ const Signin: FunctionComponent<SigninProps> = () => {
             <input
               id="password"
               type="password"
+              autoComplete="current-password"
               className={`w-full rounded-lg border px-3 py-2.5 text-slate-800 outline-none transition-colors focus:ring-2 focus:ring-primary-500 dark:bg-slate-800 dark:text-slate-100 ${
                 formik.touched.password && formik.errors.password
                   ? "border-red-400"
@@ -102,7 +106,7 @@ const Signin: FunctionComponent<SigninProps> = () => {
               onBlur={formik.handleBlur}
             />
             {formik.touched.password && formik.errors.password ? (
-              <p className="mt-1.5 flex items-center gap-1 text-sm text-red-500">
+              <p className="mt-1.5 flex items-center gap-1 text-sm text-red-600 dark:text-red-400" role="alert">
                 <AlertCircle size={14} />
                 {formik.errors.password}
               </p>
@@ -110,12 +114,19 @@ const Signin: FunctionComponent<SigninProps> = () => {
           </div>
 
           <button
-            disabled={!(formik.isValid && formik.dirty)}
+            disabled={!(formik.isValid && formik.dirty) || formik.isSubmitting}
             type="submit"
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary-600 py-2.5 font-semibold text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <LogIn size={18} /> Login
+            {formik.isSubmitting ? (
+              <Loader2 className="animate-spin" size={18} aria-label="Please wait" />
+            ) : (
+              <>
+                <LogIn size={18} /> Login
+              </>
+            )}
           </button>
+          <div role="status">{formik.isSubmitting ? <WakingUp /> : null}</div>
 
           <p className="pt-2 text-center text-sm text-slate-500 dark:text-slate-400">
             New Account?{" "}
